@@ -1,6 +1,7 @@
+import { clientConfig } from './config';
 import type { Account, Payee, Transaction, Transfer, User } from './types';
 
-const TOKEN_KEY = 'atlasbank.token';
+const TOKEN_KEY = `${clientConfig.storageNamespace}.token`;
 
 export class ApiError extends Error {
   constructor(
