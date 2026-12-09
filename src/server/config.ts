@@ -8,7 +8,7 @@ function required(name: string, fallback?: string): string {
 
 export const config = {
   env: process.env.NODE_ENV ?? 'development',
-  databaseUrl: required('DATABASE_URL', 'postgres://atlasbank:atlasbank@localhost:5432/atlasbank'),
+  databaseUrl: required('DATABASE_URL'),
   jwtSecret: required('JWT_SECRET', 'dev-only-secret-change-me'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '12h',
   seedDemoData: (process.env.SEED_DEMO_DATA ?? 'true') === 'true',
