@@ -8,11 +8,28 @@ types.setTypeParser(types.builtins.INT8, (value) => Number(value));
 // 開発時のホットリロードでコネクションプールが増殖しないよう globalThis に保持する
 const globalForDb = globalThis as unknown as { atlasbankPool?: Pool };
 
-export const pool = globalForDb.atlasbankPool ?? new Pool({ connectionString: config.databaseUrl, max: 10 });
+let cachedPool: Pool | undefined;
 
-if (config.env !== 'production') {
-  globalForDb.atlasbankPool = pool;
+function getPool(): Pool {
+  // config.databaseUrl は未設定ならここで例外になる (import 時ではなく初回利用時)
+  cachedPool ??= globalForDb.atlasbankPool ?? new Pool({ connectionString: config.databaseUrl, max: 10 });
+  if (config.env !== 'production') {
+    globalForDb.atlasbankPool = cachedPool;
+  }
+  return cachedPool;
 }
+
+/**
+ * 初回アクセス時に接続プールを生成する遅延プロキシ。
+ * `next build` はルートを import するだけで DB を使わないため、DATABASE_URL なしでもビルドできる。
+ */
+export const pool: Pool = new Proxy({} as Pool, {
+  get(_target, prop) {
+    const target = getPool();
+    const value = Reflect.get(target, prop, target);
+    return typeof value === 'function' ? value.bind(target) : value;
+  },
+});
 
 /** 1 つのトランザクション内で処理を実行する。例外時は自動で ROLLBACK。 */
 export async function withTransaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
