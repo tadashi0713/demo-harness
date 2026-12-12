@@ -4,7 +4,7 @@ resource "helm_release" "prometheus" {
   name             = "prometheus"
   repository       = "https://prometheus-community.github.io/helm-charts"
   chart            = "prometheus"
-  version          = "31.1.0"
+  version          = "31.2.0"
   namespace        = "monitoring"
   create_namespace = true
 
