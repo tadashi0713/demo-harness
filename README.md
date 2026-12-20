@@ -62,7 +62,8 @@ docker compose up -d db
 docker compose run --rm migrate   # スキーマを適用する
 
 yarn install
-DATABASE_URL=postgres://atlasbank:atlasbank@localhost:5432/atlasbank JWT_SECRET=dev yarn dev
+# POSTGRES_PASSWORD は .env に設定した値（.env.example 参照）
+DATABASE_URL=postgres://atlasbank:${POSTGRES_PASSWORD}@localhost:5432/atlasbank JWT_SECRET=dev yarn dev
 ```
 
 ## テスト
@@ -191,7 +192,8 @@ curl -s http://localhost:3000/api/accounts -H "Authorization: Bearer $TOKEN" | j
 
 | 変数             | デフォルト                                              | 説明                             |
 | ---------------- | ------------------------------------------------------- | -------------------------------- |
-| `DATABASE_URL`   | `postgres://atlasbank:atlasbank@localhost:5432/atlasbank` | PostgreSQL 接続文字列            |
+| `DATABASE_URL`   | （必須・デフォルトなし）                                | PostgreSQL 接続文字列            |
+| `POSTGRES_PASSWORD` | （必須・デフォルトなし）                             | docker compose 用の DB パスワード |
 | `JWT_SECRET`     | `dev-only-secret-change-me`                             | JWT の署名鍵（本番では必ず変更） |
 | `JWT_EXPIRES_IN` | `12h`                                                   | トークンの有効期限               |
 | `SEED_DEMO_DATA` | `true`                                                  | 起動時にデモデータを投入するか   |

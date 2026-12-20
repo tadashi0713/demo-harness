@@ -8,7 +8,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
-    env: { JWT_SECRET: 'test-secret', TZ: 'Asia/Tokyo' },
+    // DB はモックするため接続先は使われない（パスワードなしのダミー URL）
+    env: { JWT_SECRET: 'test-secret', DATABASE_URL: 'postgres://test@localhost:5432/test', TZ: 'Asia/Tokyo' },
     reporters: ['default', 'junit'],
     outputFile: { junit: 'reports/junit.xml' },
     coverage: {
