@@ -29,12 +29,12 @@ demo-harness/                 # Next.js 15 (App Router) + TypeScript
 ## 起動
 
 ```bash
-cp .env.example .env      # 任意（未作成でもデフォルト値で動きます）
+cp .env.example .env      # POSTGRES_PASSWORD を必ず設定してください（既定値はありません）
 docker compose up --build
 ```
 
 - アプリ: http://localhost:3000 （API は同じオリジンの `/api/*`、ヘルスチェック: `/api/health`）
-- PostgreSQL: `localhost:5432`（user/password/db はすべて `atlasbank`）
+- PostgreSQL: `localhost:5432`（user/db は `atlasbank`、password は `.env` の `POSTGRES_PASSWORD`）
 
 `migrate` サービスが Liquibase で `db/changelog.yaml` を適用してから、アプリが起動してデモデータを投入します。
 
@@ -62,7 +62,7 @@ docker compose up -d db
 docker compose run --rm migrate   # スキーマを適用する
 
 yarn install
-DATABASE_URL=postgres://atlasbank:atlasbank@localhost:5432/atlasbank JWT_SECRET=dev yarn dev
+POSTGRES_PASSWORD=<.env と同じ値> JWT_SECRET=dev yarn dev
 ```
 
 ## テスト
@@ -191,7 +191,7 @@ curl -s http://localhost:3000/api/accounts -H "Authorization: Bearer $TOKEN" | j
 
 | 変数             | デフォルト                                              | 説明                             |
 | ---------------- | ------------------------------------------------------- | -------------------------------- |
-| `DATABASE_URL`   | `postgres://atlasbank:atlasbank@localhost:5432/atlasbank` | PostgreSQL 接続文字列            |
+| `DATABASE_URL`   | （未設定時は `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_HOST` / `POSTGRES_PORT` / `POSTGRES_DB` から組み立て） | PostgreSQL 接続文字列。パスワードは環境変数 / Secret で渡す |
 | `JWT_SECRET`     | `dev-only-secret-change-me`                             | JWT の署名鍵（本番では必ず変更） |
 | `JWT_EXPIRES_IN` | `12h`                                                   | トークンの有効期限               |
 | `SEED_DEMO_DATA` | `true`                                                  | 起動時にデモデータを投入するか   |
